@@ -1,0 +1,49 @@
+# ==============================================================================
+# Пример корпоративного стенда: Локальная Llama (Ollama) + Изолированный MCP-шлюз
+#
+# ВАЖНО ПО БЕЗОПАСНОСТИ:
+# Пользователь общается с чатом/моделью. Секретный токен сервисного аккаунта
+# (GITHUB_TOKEN / GITLAB_TOKEN) передается ТОЛЬКО в контейнер mcp-gatekeeper.
+# У пользователя нет доступа ни к контейнеру, ни к закрытому репозиторию!
+# ==============================================================================
+
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: neomarket-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    networks:
+      - ai_internal
+    restart: unless-stopped
+
+  mcp-gatekeeper:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: neomarket-mcp-gatekeeper
+    ports:
+      - "8000:8000"
+    environment:
+      - GATEKEEPER_MODE=${GATEKEEPER_MODE:-sandbox}
+      - EXPOSE_PR_URL=${EXPOSE_PR_URL:-false}
+      - GITHUB_TOKEN=${GITHUB_TOKEN:-}
+      - GITHUB_REPO=${GITHUB_REPO:-}
+      - GITHUB_BASE_BRANCH=${GITHUB_BASE_BRANCH:-main}
+      - TARGET_BASE_PATH=${TARGET_BASE_PATH:-}
+      - GITLAB_TOKEN=${GITLAB_TOKEN:-}
+      - GITLAB_URL=${GITLAB_URL:-}
+      - GITLAB_PROJECT_ID=${GITLAB_PROJECT_ID:-}
+      - GITLAB_BASE_BRANCH=${GITLAB_BASE_BRANCH:-main}
+    networks:
+      - ai_internal
+    restart: unless-stopped
+
+networks:
+  ai_internal:
+    driver: bridge
+
+volumes:
+  ollama_data:

@@ -1,0 +1,306 @@
+{
+  "schema_version": "1.0",
+  "project_code": "neomarket-core",
+  "project_name": "НеоМаркет Логистика (ERP / WMS Core)",
+  "entity_count": 6,
+  "domains": [
+    "users",
+    "catalog",
+    "warehouse",
+    "orders",
+    "loyalty",
+    "logistics"
+  ],
+  "entities": [
+    {
+      "entity_name": "categories",
+      "domain": "catalog",
+      "status": "active",
+      "title_ru": "Категории товаров",
+      "description_ru": "Иерархический справочник товарных категорий каталога.",
+      "fields": [
+        {
+          "name": "slug",
+          "field_type": "string",
+          "max_length": 120,
+          "nullable": false,
+          "unique": true,
+          "indexed": true,
+          "description": "Уникальный символьный код категории"
+        },
+        {
+          "name": "title",
+          "field_type": "string",
+          "max_length": 200,
+          "nullable": false,
+          "description": "Отображаемое название категории"
+        },
+        {
+          "name": "parent_category_id",
+          "field_type": "uuid",
+          "nullable": true,
+          "indexed": true,
+          "foreign_key": "categories.id",
+          "description": "Ссылка на родительскую категорию (null для корневого уровня)"
+        }
+      ],
+      "relations": [
+        {
+          "field": "parent_category_id",
+          "references": "categories.id"
+        }
+      ]
+    },
+    {
+      "entity_name": "products",
+      "domain": "catalog",
+      "status": "active",
+      "title_ru": "Товары (SKU)",
+      "description_ru": "Основной каталог товарных позиций с артикулами и базовой ценой.",
+      "fields": [
+        {
+          "name": "sku",
+          "field_type": "string",
+          "max_length": 64,
+          "nullable": false,
+          "unique": true,
+          "indexed": true,
+          "description": "Уникальный складской артикул товара (SKU)"
+        },
+        {
+          "name": "title",
+          "field_type": "string",
+          "max_length": 255,
+          "nullable": false,
+          "description": "Наименование товара"
+        },
+        {
+          "name": "category_id",
+          "field_type": "uuid",
+          "nullable": false,
+          "indexed": true,
+          "foreign_key": "categories.id",
+          "description": "Ссылка на категорию товара"
+        },
+        {
+          "name": "unit_price",
+          "field_type": "decimal",
+          "nullable": false,
+          "description": "Базовая розничная цена за единицу в рублях (NUMERIC(14,2))"
+        },
+        {
+          "name": "is_archived",
+          "field_type": "boolean",
+          "nullable": false,
+          "default_sql": "false",
+          "description": "Флаг вывода товара из активного ассортимента"
+        }
+      ],
+      "relations": [
+        {
+          "field": "category_id",
+          "references": "categories.id"
+        }
+      ]
+    },
+    {
+      "entity_name": "customer_orders",
+      "domain": "orders",
+      "status": "active",
+      "title_ru": "Заказы клиентов",
+      "description_ru": "Заказы покупателей с привязкой к складу отгрузки и внешнему ID клиента из CRM.",
+      "fields": [
+        {
+          "name": "order_number",
+          "field_type": "string",
+          "max_length": 48,
+          "nullable": false,
+          "unique": true,
+          "indexed": true,
+          "description": "Публичный номер заказа (например, NM-2026-000142)"
+        },
+        {
+          "name": "customer_external_id",
+          "field_type": "string",
+          "max_length": 64,
+          "nullable": false,
+          "indexed": true,
+          "description": "Внешний идентификатор клиента в изолированном контуре CRM"
+        },
+        {
+          "name": "warehouse_id",
+          "field_type": "uuid",
+          "nullable": false,
+          "indexed": true,
+          "foreign_key": "warehouses.id",
+          "description": "Склад, с которого выполняется сборка и отгрузка заказа"
+        },
+        {
+          "name": "total_amount",
+          "field_type": "decimal",
+          "nullable": false,
+          "description": "Итоговая сумма заказа в рублях (NUMERIC(14,2))"
+        },
+        {
+          "name": "status_code",
+          "field_type": "string",
+          "max_length": 32,
+          "nullable": false,
+          "indexed": true,
+          "default_sql": "'new'",
+          "description": "Статус заказа (new, paid, packing, shipped, delivered, cancelled)"
+        }
+      ],
+      "relations": [
+        {
+          "field": "warehouse_id",
+          "references": "warehouses.id"
+        }
+      ]
+    },
+    {
+      "entity_name": "employees",
+      "domain": "users",
+      "status": "active",
+      "title_ru": "Сотрудники компании",
+      "description_ru": "Справочник внутренних сотрудников (менеджеры складов, операторы, специалисты лояльности).",
+      "fields": [
+        {
+          "name": "email",
+          "field_type": "string",
+          "max_length": 255,
+          "nullable": false,
+          "unique": true,
+          "indexed": true,
+          "description": "Корпоративная электронная почта сотрудника"
+        },
+        {
+          "name": "full_name",
+          "field_type": "string",
+          "max_length": 200,
+          "nullable": false,
+          "description": "Полное имя сотрудника"
+        },
+        {
+          "name": "role_code",
+          "field_type": "string",
+          "max_length": 64,
+          "nullable": false,
+          "indexed": true,
+          "description": "Код роли в системе (warehouse_manager, loyalty_lead, analyst)"
+        },
+        {
+          "name": "is_active",
+          "field_type": "boolean",
+          "nullable": false,
+          "default_sql": "true",
+          "description": "Признак действующего сотрудника"
+        }
+      ],
+      "relations": []
+    },
+    {
+      "entity_name": "inventory_stocks",
+      "domain": "warehouse",
+      "status": "active",
+      "title_ru": "Складские остатки",
+      "description_ru": "Текущие доступные и зарезервированные остатки товаров в разрезе складов.",
+      "fields": [
+        {
+          "name": "warehouse_id",
+          "field_type": "uuid",
+          "nullable": false,
+          "indexed": true,
+          "foreign_key": "warehouses.id",
+          "description": "Склад хранения"
+        },
+        {
+          "name": "product_id",
+          "field_type": "uuid",
+          "nullable": false,
+          "indexed": true,
+          "foreign_key": "products.id",
+          "description": "Товарная позиция (SKU)"
+        },
+        {
+          "name": "quantity",
+          "field_type": "integer",
+          "nullable": false,
+          "default_sql": "0",
+          "description": "Физическое количество единиц на складе"
+        },
+        {
+          "name": "reserved_quantity",
+          "field_type": "integer",
+          "nullable": false,
+          "default_sql": "0",
+          "description": "Количество единиц в резерве под активные заказы"
+        }
+      ],
+      "relations": [
+        {
+          "field": "warehouse_id",
+          "references": "warehouses.id"
+        },
+        {
+          "field": "product_id",
+          "references": "products.id"
+        }
+      ]
+    },
+    {
+      "entity_name": "warehouses",
+      "domain": "warehouse",
+      "status": "active",
+      "title_ru": "Склады",
+      "description_ru": "Физические склады и распределительные центры компании.",
+      "fields": [
+        {
+          "name": "code",
+          "field_type": "string",
+          "max_length": 32,
+          "nullable": false,
+          "unique": true,
+          "indexed": true,
+          "description": "Короткий уникальный код склада (например, MSK-NORTH-01)"
+        },
+        {
+          "name": "title",
+          "field_type": "string",
+          "max_length": 200,
+          "nullable": false,
+          "description": "Название склада"
+        },
+        {
+          "name": "city",
+          "field_type": "string",
+          "max_length": 120,
+          "nullable": false,
+          "indexed": true,
+          "description": "Город расположения склада"
+        },
+        {
+          "name": "manager_id",
+          "field_type": "uuid",
+          "nullable": true,
+          "indexed": true,
+          "foreign_key": "employees.id",
+          "description": "Ответственный руководитель склада"
+        },
+        {
+          "name": "is_active",
+          "field_type": "boolean",
+          "nullable": false,
+          "default_sql": "true",
+          "description": "Признак работы склада на приёмку и отгрузку"
+        }
+      ],
+      "relations": [
+        {
+          "field": "manager_id",
+          "references": "employees.id"
+        }
+      ]
+    }
+  ]
+}

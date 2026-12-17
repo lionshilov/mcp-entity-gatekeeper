@@ -1,0 +1,35 @@
+entity_name: warehouses
+domain: warehouse
+status: active
+title_ru: "Склады"
+description_ru: "Физические склады и распределительные центры компании."
+fields:
+  - name: code
+    field_type: string
+    max_length: 32
+    nullable: false
+    unique: true
+    indexed: true
+    description: "Короткий уникальный код склада (например, MSK-NORTH-01)"
+  - name: title
+    field_type: string
+    max_length: 200
+    nullable: false
+    description: "Название склада"
+  - name: city
+    field_type: string
+    max_length: 120
+    nullable: false
+    indexed: true
+    description: "Город расположения склада"
+  - name: manager_id
+    field_type: uuid
+    nullable: true
+    indexed: true
+    foreign_key: employees.id
+    description: "Ответственный руководитель склада"
+  - name: is_active
+    field_type: boolean
+    nullable: false
+    default_sql: "true"
+    description: "Признак работы склада на приёмку и отгрузку"

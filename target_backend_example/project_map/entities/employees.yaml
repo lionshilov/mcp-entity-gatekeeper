@@ -1,0 +1,29 @@
+entity_name: employees
+domain: users
+status: active
+title_ru: "Сотрудники компании"
+description_ru: "Справочник внутренних сотрудников (менеджеры складов, операторы, специалисты лояльности)."
+fields:
+  - name: email
+    field_type: string
+    max_length: 255
+    nullable: false
+    unique: true
+    indexed: true
+    description: "Корпоративная электронная почта сотрудника"
+  - name: full_name
+    field_type: string
+    max_length: 200
+    nullable: false
+    description: "Полное имя сотрудника"
+  - name: role_code
+    field_type: string
+    max_length: 64
+    nullable: false
+    indexed: true
+    description: "Код роли в системе (warehouse_manager, loyalty_lead, analyst)"
+  - name: is_active
+    field_type: boolean
+    nullable: false
+    default_sql: "true"
+    description: "Признак действующего сотрудника"

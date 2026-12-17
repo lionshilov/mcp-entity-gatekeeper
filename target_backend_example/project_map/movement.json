@@ -1,0 +1,75 @@
+{
+  "updated_at": "2026-12-16T18:00:00Z",
+  "current_sprint": {
+    "name": "Спринт 18 (15.12.2026 — 29.12.2026)",
+    "focus": "Запуск модуля программы лояльности (loyalty), автоматизация возвратов и адресного хранения на складах",
+    "freeze_notes": "Изменение существующих таблиц домена catalog заморожено до релиза 29.12.2026; создание новых таблиц в доменах loyalty, warehouse, orders и logistics открыто."
+  },
+  "recent_merged_changes": [
+    {
+      "date": "2026-12-08",
+      "pr_id": "PR-38",
+      "domain": "warehouse",
+      "entities": ["warehouses"],
+      "summary": "Добавлен справочник складов с привязкой к ответственному менеджеру (employees.id) и закреплён стандарт UUID PK (ADR-004)."
+    },
+    {
+      "date": "2026-12-12",
+      "pr_id": "PR-41",
+      "domain": "warehouse",
+      "entities": ["inventory_stocks"],
+      "summary": "Добавлен учёт складских остатков и резервов по связке warehouse_id + product_id."
+    },
+    {
+      "date": "2026-12-15",
+      "pr_id": "PR-43",
+      "domain": "orders",
+      "entities": ["customer_orders"],
+      "summary": "Внедрена основная таблица клиентских заказов с привязкой к складу отгрузки и внешнему идентификатору клиента из CRM (customer_external_id)."
+    }
+  ],
+  "open_entity_prs": [
+    {
+      "request_id": "ENTITY-PR-44",
+      "entity_name": "return_requests",
+      "domain": "orders",
+      "status": "in_review",
+      "branch": "feature/entity-orders-return-requests",
+      "requested_by": "Бизнес-аналитик (отдел клиентского сервиса)",
+      "summary": "Заявки клиентов на возврат товаров (ожидает аппрува тимлида БД)",
+      "planned_fields": [
+        "order_id",
+        "reason_code",
+        "refund_amount",
+        "status_code"
+      ],
+      "ai_note": "Не создавайте дубликат return_requests! Если нужно ссылаться на заявки на возврат, дождитесь мержа ENTITY-PR-44."
+    }
+  ],
+  "upcoming_roadmap": [
+    {
+      "domain": "loyalty",
+      "suggested_entity": "loyalty_accounts",
+      "goal": "Бонусные счета клиентов с уровнем, балансом баллов и ответственным менеджером"
+    },
+    {
+      "domain": "loyalty",
+      "suggested_entity": "loyalty_transactions",
+      "goal": "Журнал начислений и списаний бонусных баллов по заказам"
+    },
+    {
+      "domain": "warehouse",
+      "suggested_entity": "storage_zones",
+      "goal": "Зоны адресного хранения внутри склада (холодильник, крупногабарит, быстрая сборка)"
+    },
+    {
+      "domain": "logistics",
+      "suggested_entity": "delivery_routes",
+      "goal": "Маршрутные листы доставки заказов со склада клиентам"
+    }
+  ],
+  "team_announcements": [
+    "ПДн клиентов (ФИО, телефоны, паспорта) хранятся в отдельном изолированном контуре CRM. В таблицах neomarket-core используйте строковое поле customer_external_id (string, max_length=64).",
+    "При создании новых сущностей обязательно проверяйте открытые PR в разделе open_entity_prs, чтобы избежать дублирования работы параллельных команд."
+  ]
+}

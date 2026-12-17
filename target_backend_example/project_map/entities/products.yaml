@@ -1,0 +1,33 @@
+entity_name: products
+domain: catalog
+status: active
+title_ru: "Товары (SKU)"
+description_ru: "Основной каталог товарных позиций с артикулами и базовой ценой."
+fields:
+  - name: sku
+    field_type: string
+    max_length: 64
+    nullable: false
+    unique: true
+    indexed: true
+    description: "Уникальный складской артикул товара (SKU)"
+  - name: title
+    field_type: string
+    max_length: 255
+    nullable: false
+    description: "Наименование товара"
+  - name: category_id
+    field_type: uuid
+    nullable: false
+    indexed: true
+    foreign_key: categories.id
+    description: "Ссылка на категорию товара"
+  - name: unit_price
+    field_type: decimal
+    nullable: false
+    description: "Базовая розничная цена за единицу в рублях (NUMERIC(14,2))"
+  - name: is_archived
+    field_type: boolean
+    nullable: false
+    default_sql: "false"
+    description: "Флаг вывода товара из активного ассортимента"

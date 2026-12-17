@@ -1,0 +1,36 @@
+entity_name: customer_orders
+domain: orders
+status: active
+title_ru: "Заказы клиентов"
+description_ru: "Заказы покупателей с привязкой к складу отгрузки и внешнему ID клиента из CRM."
+fields:
+  - name: order_number
+    field_type: string
+    max_length: 48
+    nullable: false
+    unique: true
+    indexed: true
+    description: "Публичный номер заказа (например, NM-2026-000142)"
+  - name: customer_external_id
+    field_type: string
+    max_length: 64
+    nullable: false
+    indexed: true
+    description: "Внешний идентификатор клиента в изолированном контуре CRM"
+  - name: warehouse_id
+    field_type: uuid
+    nullable: false
+    indexed: true
+    foreign_key: warehouses.id
+    description: "Склад, с которого выполняется сборка и отгрузка заказа"
+  - name: total_amount
+    field_type: decimal
+    nullable: false
+    description: "Итоговая сумма заказа в рублях (NUMERIC(14,2))"
+  - name: status_code
+    field_type: string
+    max_length: 32
+    nullable: false
+    indexed: true
+    default_sql: "'new'"
+    description: "Статус заказа (new, paid, packing, shipped, delivered, cancelled)"

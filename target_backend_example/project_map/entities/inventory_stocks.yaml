@@ -1,0 +1,28 @@
+entity_name: inventory_stocks
+domain: warehouse
+status: active
+title_ru: "Складские остатки"
+description_ru: "Текущие доступные и зарезервированные остатки товаров в разрезе складов."
+fields:
+  - name: warehouse_id
+    field_type: uuid
+    nullable: false
+    indexed: true
+    foreign_key: warehouses.id
+    description: "Склад хранения"
+  - name: product_id
+    field_type: uuid
+    nullable: false
+    indexed: true
+    foreign_key: products.id
+    description: "Товарная позиция (SKU)"
+  - name: quantity
+    field_type: integer
+    nullable: false
+    default_sql: "0"
+    description: "Физическое количество единиц на складе"
+  - name: reserved_quantity
+    field_type: integer
+    nullable: false
+    default_sql: "0"
+    description: "Количество единиц в резерве под активные заказы"

@@ -1,0 +1,113 @@
+project:
+  code: neomarket-core
+  name: "НеоМаркет Логистика (ERP / WMS Core)"
+  description: >
+    Внутренняя операционная платформа ритейл-компании для управления каталогом товаров,
+    складскими остатками, заказами, возвратами, доставкой и программой лояльности.
+  stack:
+    database: "PostgreSQL 16"
+    backend: "Python 3.12 + SQLAlchemy 2.0 (async)"
+    migrations: "SQL / Alembic (транзакционные миграции)"
+  privacy_boundary: >
+    Карта проекта содержит ТОЛЬКО безопасные метаданные схемы БД, доменов и текущих
+    задач (0 строк секретов, токенов, персональных данных клиентов и бизнес-логики сервисов).
+
+system_audit_fields:
+  - name: id
+    type: uuid
+    sql_type: "UUID PRIMARY KEY DEFAULT gen_random_uuid()"
+    description: "Уникальный системный идентификатор записи (добавляется автоматически)"
+  - name: created_at
+    type: timestamptz
+    sql_type: "TIMESTAMPTZ NOT NULL DEFAULT NOW()"
+    description: "Время создания записи в UTC (добавляется автоматически)"
+  - name: updated_at
+    type: timestamptz
+    sql_type: "TIMESTAMPTZ NOT NULL DEFAULT NOW()"
+    description: "Время последнего обновления записи в UTC (добавляется автоматически)"
+
+allowed_domains:
+  users:
+    title: "Сотрудники и оргструктура"
+    description: "Сотрудники компании, роли доступа, ответственные менеджеры."
+  catalog:
+    title: "Каталог товаров"
+    description: "Товарная матрица, категории, артикулы SKU и базовые цены."
+  warehouse:
+    title: "Складской учёт (WMS)"
+    description: "Склады, зоны и ячейки хранения, остатки, резервы, инвентаризации."
+  orders:
+    title: "Заказы и возвраты"
+    description: "Заказы клиентов, статусы исполнения, претензии и заявки на возврат."
+  loyalty:
+    title: "Программа лояльности"
+    description: "Бонусные счета, уровни клиентов, начисления и списания баллов, промокоды."
+  logistics:
+    title: "Логистика и доставка"
+    description: "Маршрутные листы, курьерские смены, отгрузки и трекинг доставок."
+
+allowed_field_types:
+  uuid:
+    postgres: "UUID"
+    sqlalchemy: "PGUUID(as_uuid=True)"
+    python: "uuid.UUID"
+    note: "Внешние ключи и глобальные идентификаторы"
+  string:
+    postgres: "VARCHAR(N)"
+    sqlalchemy: "String(N)"
+    python: "str"
+    note: "Короткие строки, коды, номера, статусы (по умолчанию max_length=255)"
+  text:
+    postgres: "TEXT"
+    sqlalchemy: "Text"
+    python: "str"
+    note: "Длинные комментарии, описания, причины"
+  integer:
+    postgres: "INTEGER"
+    sqlalchemy: "Integer"
+    python: "int"
+    note: "Целые счётчики (количество, приоритет, порядок)"
+  bigint:
+    postgres: "BIGINT"
+    sqlalchemy: "BigInteger"
+    python: "int"
+    note: "Большие целые числа, бонусные баллы, суммы в копейках"
+  decimal:
+    postgres: "NUMERIC(14, 2)"
+    sqlalchemy: "Numeric(14, 2)"
+    python: "Decimal"
+    note: "Точные денежные суммы, цены, скидки, ставки"
+  boolean:
+    postgres: "BOOLEAN"
+    sqlalchemy: "Boolean"
+    python: "bool"
+    note: "Логические флаги (is_active, is_archived и т.д.)"
+  date:
+    postgres: "DATE"
+    sqlalchemy: "Date"
+    python: "datetime.date"
+    note: "Календарная дата без времени"
+  timestamptz:
+    postgres: "TIMESTAMPTZ"
+    sqlalchemy: "DateTime(timezone=True)"
+    python: "datetime.datetime"
+    note: "Дата и время с часовым поясом (UTC)"
+  jsonb:
+    postgres: "JSONB"
+    sqlalchemy: "JSONB"
+    python: "dict[str, Any]"
+    note: "Гибкие структурированные атрибуты и метаданные"
+
+architectural_rules:
+  - id: ADR-001
+    title: "Именование таблиц и колонок"
+    rule: "Имена таблиц — английский snake_case во множественном числе (например, loyalty_accounts, storage_zones). Имена колонок — строгий snake_case без зарезервированных слов SQL."
+  - id: ADR-004
+    title: "Единый стандарт первичных и внешних ключей"
+    rule: "Первичный ключ всех сущностей — UUID (поле id добавляется автоматически). Все внешние ключи (foreign_key) должны иметь тип uuid и ссылаться на <table_name>.id."
+  - id: ADR-007
+    title: "Запрет float для денег и балансов"
+    rule: "Денежные суммы, цены, скидки, возвраты и балансы (price, amount, balance, cost, total, sum, fee, refund) строго запрещено хранить в float/double. Используйте decimal (NUMERIC(14,2)) или bigint (в копейках/баллах)."
+  - id: ADR-011
+    title: "Обязательная русская документация и декларативный PR"
+    rule: "Каждая новая сущность создаётся исключительно через декларативный PR с бизнес-описанием таблицы и каждого поля на русском языке (попадает в SQL COMMENT ON и в Карту проекта)."
