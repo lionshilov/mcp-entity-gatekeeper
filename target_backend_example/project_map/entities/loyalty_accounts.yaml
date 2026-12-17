@@ -1,0 +1,49 @@
+entity_name: loyalty_accounts
+domain: loyalty
+status: active
+title_ru: Бонусные счета клиентов
+description_ru: Счета участников программы лояльности с текущим уровнем, балансом баллов, накопленной
+  суммой покупок и ответственным менеджером.
+fields:
+- name: customer_external_id
+  field_type: string
+  max_length: 64
+  nullable: false
+  unique: true
+  indexed: true
+  description: Внешний идентификатор клиента из изолированного контура CRM
+- name: card_number
+  field_type: string
+  max_length: 32
+  nullable: false
+  unique: true
+  indexed: true
+  description: Публичный номер виртуальной карты лояльности
+- name: tier_code
+  field_type: string
+  max_length: 32
+  nullable: false
+  indexed: true
+  default_sql: '''bronze'''
+  description: Текущий уровень участия в программе (bronze, silver, gold, platinum)
+- name: points_balance
+  field_type: bigint
+  nullable: false
+  default_sql: '0'
+  description: Текущий баланс бонусных баллов клиента (ADR-007)
+- name: total_spent_amount
+  field_type: decimal
+  nullable: false
+  default_sql: '0.00'
+  description: Накопленная сумма подтверждённых покупок в рублях (NUMERIC(14,2), ADR-007)
+- name: assigned_manager_id
+  field_type: uuid
+  nullable: true
+  indexed: true
+  foreign_key: employees.id
+  description: Персональный менеджер VIP-клиента (ссылка на employees.id)
+- name: is_active
+  field_type: boolean
+  nullable: false
+  default_sql: 'true'
+  description: Признак активности бонусного счёта
