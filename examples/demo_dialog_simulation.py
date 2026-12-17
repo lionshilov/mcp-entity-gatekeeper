@@ -90,6 +90,12 @@ async def run_demo() -> None:
                     print(f"  - [{pr['request_id']}] {pr['domain']}.{pr['entity_name']} ({pr['status']}): {pr['summary']}")
 
                 entities_res = _extract_json(await session.call_tool("list_entities", {}))
+                existing_names = {ent["entity_name"] for ent in entities_res["entities"]}
+                demo_entity = (
+                    "loyalty_accounts"
+                    if "loyalty_accounts" not in existing_names
+                    else "loyalty_promo_accounts"
+                )
                 print(f"\nСуществующих таблиц в безопасном реестре: {entities_res['count']}")
                 for ent in entities_res["entities"]:
                     print(f"  - {ent['domain']}.{ent['entity_name']} — {ent['title_ru']}")
@@ -126,7 +132,7 @@ async def run_demo() -> None:
                     await session.call_tool(
                         "validate_and_preview_entity",
                         {
-                            "entity_name": "loyalty_accounts",
+                            "entity_name": demo_entity,
                             "domain": "loyalty",
                             "title_ru": "Бонусные счета клиентов",
                             "description_ru": "Счета участников программы лояльности с балансом баллов и уровнем.",
@@ -153,9 +159,9 @@ async def run_demo() -> None:
                     print(f"          Подсказка: {issue['suggestion']}")
 
                 # Шаг 4: Исправленная спецификация -> dry-run -> открытие PR
-                _print_header("ШАГ 4. Исправленная схема loyalty_accounts -> Dry-Run -> Открытие PR")
+                _print_header(f"ШАГ 4. Исправленная схема {demo_entity} -> Dry-Run -> Открытие PR")
                 valid_payload = {
-                    "entity_name": "loyalty_accounts",
+                    "entity_name": demo_entity,
                     "domain": "loyalty",
                     "title_ru": "Бонусные счета клиентов",
                     "description_ru": "Счета участников программы лояльности с текущим уровнем, балансом баллов и куратором.",
@@ -234,7 +240,7 @@ async def run_demo() -> None:
                 _print_header("ШАГ 5. Проверка «Движения проекта» и статуса заявки после создания PR")
                 updated_movement = _extract_json(await session.call_tool("get_project_movement", {}))
                 open_names = [pr["entity_name"] for pr in updated_movement["open_entity_prs"]]
-                assert "loyalty_accounts" in open_names, "Новая сущность не появилась в открытых PR!"
+                assert demo_entity in open_names, "Новая сущность не появилась в открытых PR!"
                 print("Актуальные открытые PR в движении проекта:")
                 for pr in updated_movement["open_entity_prs"]:
                     print(f"  - [{pr['request_id']}] {pr['domain']}.{pr['entity_name']} ({pr['status']})")
